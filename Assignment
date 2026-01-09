@@ -1,0 +1,183 @@
+1. High-Level Architecture
+
+Frontend: ReactJS
+Backend: ExpressJS 
+Database: PostgreSQL / MySQL
+Authentication: JWT 
+Password Security: bcrypt
+API Style: REST APIs
+
+React (UI)
+   |
+Axios / Fetch
+   |
+ExpressJS (REST APIs)
+   |
+PostgreSQL / MySQL
+
+2. User Roles & Access Control
+Role	Permissions
+System Admin	Full access (users, stores, dashboard)
+Normal User	View stores, submit/update ratings
+Store Owner	View ratings of own store
+
+
+
+
+3. Database Schema Design (Best Practice)
+3.1 Users Table
+users (
+  id PK,
+  name VARCHAR(60),
+  email VARCHAR(100) UNIQUE,
+  password VARCHAR(255),
+  address VARCHAR(400),
+  role ENUM('ADMIN', 'USER', 'STORE_OWNER'),
+  created_at,
+  updated_at
+)
+
+3.2 Stores Table
+stores (
+  id PK,
+  name VARCHAR(60),
+  email VARCHAR(100),
+  address VARCHAR(400),
+  owner_id FK -> users(id),
+  created_at
+)
+
+3.3 Ratings Table
+ratings (
+  id PK,
+  user_id FK -> users(id),
+  store_id FK -> stores(id),
+  rating INT CHECK (rating BETWEEN 1 AND 5),
+  created_at,
+  updated_at,
+  UNIQUE(user_id, store_id)
+)
+
+
+4. Backend API Design (ExpressJS)
+Authentication APIs
+Method	Endpoint	Description
+POST	/auth/signup	Normal user signup
+POST	/auth/login	Login (all roles)
+PUT	/auth/update-password	Update password
+Admin APIs
+Method	Endpoint
+POST	/admin/users
+POST	/admin/stores
+GET	/admin/dashboard
+GET	/admin/users
+GET	/admin/stores
+
+Dashboard Data:
+
+Total Users
+
+Total Stores
+
+Total Ratings
+
+Store APIs
+Method	Endpoint
+GET	/stores
+GET	/stores/search?name=&address=
+GET	/store-owner/ratings
+Rating APIs
+Method	Endpoint
+POST	/ratings
+PUT	/ratings/:id
+
+
+5. Business Logic Highlights
+Store Listing (Normal User)
+
+Store Name
+
+Address
+
+Overall Rating (AVG from ratings table)
+
+User’s Rating (if exists)
+
+Rate / Update button
+
+SQL Example:
+
+SELECT 
+  s.id,
+  s.name,
+  s.address,
+  AVG(r.rating) AS overall_rating
+FROM stores s
+LEFT JOIN ratings r ON s.id = r.store_id
+GROUP BY s.id;
+
+Store Owner Dashboard
+
+Users who rated their store
+
+Average rating
+
+SELECT u.name, r.rating
+FROM ratings r
+JOIN users u ON r.user_id = u.id
+WHERE r.store_id = :storeId;
+
+6. Frontend (ReactJS)
+Pages / Components
+/login
+/signup
+/admin/dashboard
+/admin/users
+/admin/stores
+/user/stores
+/store-owner/dashboard
+
+State Management
+
+React Context / Redux
+
+Store JWT in localStorage
+
+Table Features
+
+Sorting (Name, Email, Address)
+
+Filtering
+
+Pagination
+
+7. Form Validations (Frontend + Backend)
+Name
+
+Min: 20 characters
+
+Max: 60 characters
+
+if (name.length < 20 || name.length > 60)
+
+Address
+
+Max 400 characters
+
+Password
+
+8–16 characters
+
+At least:
+
+1 uppercase
+
+1 special character
+
+Regex:
+
+/^(?=.*[A-Z])(?=.*[\W_]).{8,16}$/
+
+Email
+
+Standard email regex
